@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Love</title>
+<style>
+html,body{
+  margin:0;
+  padding:0;
+  background:black;
+  overflow:hidden;
+}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<script>
+const canvas = document.getElementById("cv");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const rainText = "LOVE ";
+const revealText = "I love you dado";
+const fontSize = 16;
+
+const cols = Math.floor(canvas.width / fontSize);
+const drops = Array(cols).fill(0).map(()=>Math.random()*canvas.height);
+
+let frame = 0;
+
+function heart(px,py){
+  let x = (px - canvas.width/2)/90;
+  let y = (py - canvas.height/2)/90;
+  return Math.pow(x*x+y*y-1,3)-x*x*y*y*y < 0;
+}
+
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.12)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.font=fontSize+"px monospace";
+
+  for(let i=0;i<cols;i++){
+    let x=i*fontSize;
+    let y=drops[i];
+    let char=rainText[Math.floor(Math.random()*rainText.length)];
+
+    if(frame>120 && !heart(x,y)) continue;
+
+    ctx.fillStyle="#ff3b6b";
+    ctx.fillText(char,x,y);
+
+    drops[i]+=fontSize;
+    if(drops[i]>canvas.height && Math.random()>0.97){
+      drops[i]=0;
+    }
+  }
+
+  if(frame>220){
+    ctx.fillStyle="white";
+    ctx.font="64px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText(revealText,canvas.width/2,canvas.height/2 - 40);
+  }
+
+  if(frame>300){
+    const pulse = 1 + Math.sin(frame * 0.12) * 0.08;
+    ctx.save();
+    ctx.translate(canvas.width/2, canvas.height/2 + 120);
+    ctx.scale(pulse, pulse);
+    ctx.font="120px serif";
+    ctx.textAlign="center";
+    ctx.fillStyle="#ff3b6b";
+    ctx.fillText("❤️", 0, 0);
+    ctx.restore();
+  }
+
+  frame++;
+}
+
+setInterval(draw,45);
+</script>
+</body>
+</html>
